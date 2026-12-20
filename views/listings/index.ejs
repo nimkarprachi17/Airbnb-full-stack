@@ -7,7 +7,7 @@
     <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
         <% for(let listing of allListings){ %>
             <a href="/listings/<%=listing._id%>" class="listing-link">
-                <div class="card-col">
+                <div class="card col listing-card">
                     <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b' %>"
                         class="card-img-top"
                         alt="listing_img"
