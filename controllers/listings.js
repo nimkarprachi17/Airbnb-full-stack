@@ -6,12 +6,24 @@ const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 module.exports.index = async (req,res)=>{
-    const {category, sort} = req.query;
+    const {category, sort, search} = req.query;
+
     if(category !== undefined && !categories.includes(category)){
         throw new ExpressError(400, "Invalid listing category");
     }
     const filter = category ? {category} : {};
+
     let allListings = await Listing.find(filter);
+
+    if(search && typeof search === "string"){
+        const searchText = search.trim().toLowerCase();
+        allListings = allListings.filter((listing)=>{
+            return (listing.title || "").toLowerCase().includes(searchText) ||
+                (listing.location || "").toLowerCase().includes(searchText) ||
+                (listing.country || "").toLowerCase().includes(searchText);
+        });
+    }
+
     if(sort === "trending" && !category){
         // Trending uses the average of the reviews for each listing.
         await Listing.populate(allListings, {path: "reviews"});
@@ -21,7 +33,7 @@ module.exports.index = async (req,res)=>{
             return total / listing.reviews.length >= 4;
         });
     }
-    res.render("listings/index.ejs",{allListings, category, sort});
+    res.render("listings/index.ejs",{allListings, category, sort, search: typeof search === "string" ? search.trim() : ""});
 }
 
 module.exports.renderNewForm = async(req,res)=>{

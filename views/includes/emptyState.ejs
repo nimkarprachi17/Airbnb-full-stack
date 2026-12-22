@@ -1,0 +1,19 @@
+<% if(allListings.length === 0){ %>
+    <div class="empty-state">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <% if(search){ %>
+            <h3>No matches found</h3>
+            <p>We couldn't find any stays matching “<%= search %>”. Try a different destination.</p>
+        <% }else if(category){ %>
+            <h3>No stays in this category yet</h3>
+            <p>Explore other categories to find your next stay.</p>
+        <% }else if(sort === "trending"){ %>
+            <h3>No trending stays yet</h3>
+            <p>Explore all listings while more stays receive reviews.</p>
+        <% }else{ %>
+            <h3>No stays available yet</h3>
+            <p>Check back later to explore new listings.</p>
+        <% } %>
+        <a href="/listings" class="btn empty-link">Explore all listings</a>
+    </div>
+<% } %>

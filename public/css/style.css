@@ -178,6 +178,35 @@ body{
     .filter-panel{ display: block !important; }
 }
 
+/* Empty listings */
+.empty-state{
+    text-align: center;
+    padding: 3rem 1rem;
+    margin: 1.5rem 0;
+}
+.empty-state i{
+    color: #777;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+.empty-state h3{
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+.empty-state p{
+    color: #666;
+    margin-bottom: 1.25rem;
+}
+.empty-link{
+    border: 1px solid #222;
+    border-radius: 0.6rem;
+    font-weight: 500;
+}
+.empty-link:hover{
+    background-color: #222;
+    color: white;
+}
+
 /* Listing prices */
 .total-price{
     font-weight: 600;
