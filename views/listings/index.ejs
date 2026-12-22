@@ -1,42 +1,59 @@
 <% layout("/layouts/boilerplate") %>
-<div id="filters">
-    <a href="/listings" class="filter <%= !category && !sort ? 'active' : '' %>"><div><i class="fa-solid fa-list"></i></div><p>All</p></a>
-    <a href="/listings?sort=trending" class="filter <%= sort === "trending" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-fire"></i></div>
-        <p>Trending</p>
-    </a>
-    <a href="/listings?category=rooms" class="filter <%= category === "rooms" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-bed"></i></div>
-        <p>Rooms</p>
-    </a>
-    <a href="/listings?category=iconic%20cities" class="filter <%= category === "iconic cities" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-mountain-city"></i></div>
-        <p>Iconic cities</p>
-    </a>
-    <a href="/listings?category=castles" class="filter <%= category === "castles" ? 'active' : '' %>">
-        <div><i class="fa-brands fa-fort-awesome"></i></div>
-        <p>Castles</p>
-    </a>
-    <a href="/listings?category=mountains" class="filter <%= category === "mountains" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-mountain"></i></div>
-        <p>Mountains</p>
-    </a>
-    <a href="/listings?category=amazing%20pools" class="filter <%= category === "amazing pools" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-person-swimming"></i></div>
-        <p>Amazing pools</p>
-    </a>
-    <a href="/listings?category=camping" class="filter <%= category === "camping" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-campground"></i></div>
-        <p>Camping</p>
-    </a>
-    <a href="/listings?category=farms" class="filter <%= category === "farms" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-cow"></i></div>
-        <p>Farms</p>
-    </a>
-    <a href="/listings?category=arctic" class="filter <%= category === "arctic" ? 'active' : '' %>">
-        <div><i class="fa-solid fa-snowflake"></i></div>
-        <p>Arctic</p>
-    </a>
+<div class="filter-section">
+    <button class="btn btn-outline-dark filter-button" type="button"
+        data-bs-toggle="collapse" data-bs-target="#filterPanel"
+        aria-expanded="false" aria-controls="filterPanel">
+        <i class="fa-solid fa-sliders"></i> Filters
+    </button>
+    <div class="collapse filter-panel" id="filterPanel">
+        <div id="filters">
+            <a href="/listings" class="filter <%= !category && !sort ? 'active' : '' %>"><div><i class="fa-solid fa-list"></i></div><p>All</p></a>
+            <a href="/listings?sort=trending" class="filter <%= sort === "trending" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-fire"></i></div>
+                <p>Trending</p>
+            </a>
+            <a href="/listings?category=rooms" class="filter <%= category === "rooms" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-bed"></i></div>
+                <p>Rooms</p>
+            </a>
+            <a href="/listings?category=iconic%20cities" class="filter <%= category === "iconic cities" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-mountain-city"></i></div>
+                <p>Iconic cities</p>
+            </a>
+            <a href="/listings?category=castles" class="filter <%= category === "castles" ? 'active' : '' %>">
+                <div><i class="fa-brands fa-fort-awesome"></i></div>
+                <p>Castles</p>
+            </a>
+            <a href="/listings?category=mountains" class="filter <%= category === "mountains" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-mountain"></i></div>
+                <p>Mountains</p>
+            </a>
+            <a href="/listings?category=amazing%20pools" class="filter <%= category === "amazing pools" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-person-swimming"></i></div>
+                <p>Amazing pools</p>
+            </a>
+            <a href="/listings?category=camping" class="filter <%= category === "camping" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-campground"></i></div>
+                <p>Camping</p>
+            </a>
+            <a href="/listings?category=farms" class="filter <%= category === "farms" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-cow"></i></div>
+                <p>Farms</p>
+            </a>
+            <a href="/listings?category=arctic" class="filter <%= category === "arctic" ? 'active' : '' %>">
+                <div><i class="fa-solid fa-snowflake"></i></div>
+                <p>Arctic</p>
+            </a>
+
+
+        </div>
+        </div>
+    <div class="tax-toggle">
+        <div class="form-check-reverse form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch">
+            <label class="form-check-label" for="taxSwitch">Display with taxes</label>
+        </div>
+    </div>
 </div>
 <% if(allListings.length === 0){ %>
     <p class="mt-3">No listings found for this filter. <a href="/listings">View all listings</a></p>
@@ -54,7 +71,11 @@
                 <div class="card-body">
                     <p class="card-text">
                         <b><%=listing.title%></b><br>
-                        &#8377;<%= listing.price.toLocaleString("en-IN") %>/night
+                        <span class="base-price">&#8377;<%= listing.price.toLocaleString("en-IN") %>/night</span>
+                        <span class="total-price" hidden>
+                            &#8377;<%= (listing.price * 1.18).toLocaleString("en-IN") %>/night
+                            <small class="tax-note">Includes 18% GST</small>
+                        </span>
                     </p>
                 </div>
             </div>
@@ -62,3 +83,14 @@
     <% } %>
 </div>
 
+<script>
+    const taxSwitch = document.getElementById("taxSwitch");
+    function updatePrices(){
+        const basePrices = document.getElementsByClassName("base-price");
+        const totalPrices = document.getElementsByClassName("total-price");
+        for(let price of basePrices) price.hidden = taxSwitch.checked;
+        for(let price of totalPrices) price.hidden = !taxSwitch.checked;
+    }
+    taxSwitch.addEventListener("change", updatePrices);
+    updatePrices();
+</script>
