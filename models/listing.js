@@ -41,6 +41,10 @@ const listingSchema = new Schema({
             type: [Number],
             required: true
         }
+    },
+    category:{
+        type: String,
+        enum: ["mountains", "rooms", "iconic cities", "castles", "amazing pools", "camping", "farms", "arctic", "others"],
     }
 });
 

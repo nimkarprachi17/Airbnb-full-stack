@@ -11,7 +11,7 @@ const upload = multer({storage});
 //Index & Create Route
 router.route("/")
     .get(wrapAsync(listingController.index))
-    .post(validateListing, isLoggedIn, upload.single('listing[image]'), wrapAsync (listingController.createListing));
+    .post(isLoggedIn, upload.single('listing[image]'), validateListing, wrapAsync (listingController.createListing));
 
 //New route
 router.get("/new", isLoggedIn, wrapAsync(listingController.renderNewForm));
@@ -19,7 +19,7 @@ router.get("/new", isLoggedIn, wrapAsync(listingController.renderNewForm));
 //Show, Update & Delete Route
 router.route("/:id")
     .get(wrapAsync(listingController.showListing))
-    .put(validateListing, isLoggedIn, isOwner, upload.single('listing[image]'), wrapAsync(listingController.updateListing))
+    .put(isLoggedIn, isOwner, upload.single('listing[image]'), validateListing, wrapAsync(listingController.updateListing))
     .delete(isLoggedIn, isOwner, wrapAsync(listingController.destroyListing));
 
 //Edit route

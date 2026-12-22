@@ -34,6 +34,15 @@
                 <div class="invalid-feedback">Please enter a valid country name!</div>
             </div>
         </div>
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <select name="listing[category]" id="category" class="form-select" required>
+                <option value="">Choose a category</option>
+                <% for(let category of categories){ %>
+                    <option value="<%=category%>" ><%= category.charAt(0).toUpperCase() + category.slice(1) %></option>
+                <% } %>
+            </select>
+        </div>
         <button class="btn btn-dark mt-3 add-btn">Add</button>
     </form>
 </div>

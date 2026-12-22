@@ -1,22 +1,31 @@
 const mongoose = require("mongoose");
 const initData = require("./data.js");
+const geometry = require("./geometry.json");
 const Listing = require("../models/listing.js");
+const User = require("../models/user.js");
 
-main().then(()=>{
-    console.log("connected to DB");
-})
-.catch(err => console.log(err));
-async function main() {
-  await mongoose.connect('mongodb://127.0.0.1:27017/wanderlust');
-}
+async function initDB(){
+    await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust");
+    const owner = await User.findOne();
+    if(!owner){
+        throw new Error("Create a user before initializing sample listings.");
+    }
+    const listings = initData.data.map((listing)=>({
+        ...listing,
+        owner: owner._id,
+        geometry: geometry[listing.title]
+    }));
 
-const initDB = async ()=>{
+    // Check every listing before deleting the old collection.
+    for(const listing of listings){
+        await new Listing(listing).validate();
+    }
     await Listing.deleteMany({});
-    initData.data = initData.data.map((obj)=>(
-        {...obj, owner: "6b290e182664233e7059b3ef"}
-    ));
-    await Listing.insertMany(initData.data);
-    console.log("data was initialised");
+    await Listing.insertMany(listings);
+    console.log("Data was initialised");
 }
 
-initDB();
+initDB().catch((error)=>{
+    console.error(error);
+    process.exitCode = 1;
+}).finally(()=>mongoose.disconnect());

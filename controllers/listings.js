@@ -1,15 +1,31 @@
 const Listing = require("../models/listing");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const categories = Listing.schema.path("category").enumValues;
+const ExpressError = require("../utils/ExpressError.js");
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 module.exports.index = async (req,res)=>{
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs",{allListings});
+    const {category, sort} = req.query;
+    if(category !== undefined && !categories.includes(category)){
+        throw new ExpressError(400, "Invalid listing category");
+    }
+    const filter = category ? {category} : {};
+    let allListings = await Listing.find(filter);
+    if(sort === "trending" && !category){
+        // Trending uses the average of the reviews for each listing.
+        await Listing.populate(allListings, {path: "reviews"});
+        allListings = allListings.filter((listing)=>{
+            if(listing.reviews.length === 0) return false;
+            const total = listing.reviews.reduce((sum, review)=>sum + review.rating, 0);
+            return total / listing.reviews.length >= 4;
+        });
+    }
+    res.render("listings/index.ejs",{allListings, category, sort});
 }
 
 module.exports.renderNewForm = async(req,res)=>{
-    res.render("listings/new.ejs");
+    res.render("listings/new.ejs",{categories});
 }
 
 module.exports.showListing = async (req,res)=>{
@@ -50,12 +66,12 @@ module.exports.renderEditForm =  async (req,res)=>{
     }
     let orgImgUrl = listing.image.url;
     orgImgUrl = orgImgUrl.replace("/upload","/upload/w_250");
-    res.render("listings/edit.ejs",{listing, orgImgUrl});
+    res.render("listings/edit.ejs",{listing, orgImgUrl, categories});
 }
 
 module.exports.updateListing =  async (req,res)=>{
     let {id} = req.params;
-    let listing = await Listing.findByIdAndUpdate(id,{...req.body.listing});
+    let listing = await Listing.findByIdAndUpdate(id,{...req.body.listing},{runValidators: true});
     if(typeof req.file != "undefined"){
         let url = req.file.path;
         let filename = req.file.filename;
