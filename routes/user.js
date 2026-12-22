@@ -4,51 +4,23 @@ const User = require("../models/user.js");
 const wrapAsync = require("../utils/wrapAsync");
 const passport = require("passport");
 const { saveRedirectUrl } = require("../middleware.js");
+const userController = require("../controllers/users.js");
 
-router.get("/signup",(req,res)=>{
-    res.render("users/signup.ejs");
-})
+//Signup form
+router.get("/signup", userController.renderSignupForm);
 
-router.post("/signup", wrapAsync(async(req,res)=>{
-    try{
-        let{username,email,password} = req.body;
-        const newUser = new User({email,username});
-        const registeredUser = await User.register(newUser,password);
-        console.log(registeredUser);
-        req.login(registeredUser, (err)=>{
-            if(err){
-                return next(err);
-            }
-            req.flash("success","User registered succesfully");
-            res.redirect("/listings");
-        })
-    }catch(err){
-        req.flash("error",err.message);
-        return res.redirect("/signup");
-    }
-}));
+//Signup route
+router.post("/signup", wrapAsync(userController.signup));
 
-router.get("/login", (req,res)=>{
-    res.render("users/login.ejs");
-});
+//Login form
+router.get("/login", userController.renderLoginForm);
 
+//Login route
 router.post("/login", saveRedirectUrl,
     passport.authenticate("local", {failureRedirect: "/login", failureFlash: true}), 
-    (req,res)=>{
-        req.flash("success","Welcome back to WanderLust!");
-        let redirectUrl = res.locals.redirectUrl || "/listings";
-        delete req.session.redirectUrl;
-        res.redirect(redirectUrl);
-});
+    userController.login);
 
-router.get("/logout",(req,res,next)=>{
-    req.logout((err)=>{
-        if(err){
-            return next(err);
-        }
-        req.flash("success","You are logged out!");
-        res.redirect("/listings");
-    });
-})
+//Logout route
+router.get("/logout",userController.logout);
 
 module.exports = router;
