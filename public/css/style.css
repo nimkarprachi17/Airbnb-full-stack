@@ -10,7 +10,8 @@ body{
 }
 /*Navbar*/
 .navbar{
-    height: 5rem;
+    min-height: 5rem;
+    height: auto;
 }
 .fa-compass{
     color: #fe424d;
@@ -127,7 +128,8 @@ body{
 /* Map */
 #map {
     height: 400px;
-    width: 80vh;
+    width: 100%;
+    border-radius: 1rem;
 }
 
 /* Filters */
@@ -259,4 +261,72 @@ body{
 .search-input{
     border-radius: 25px;
     padding: 0.5rem 3rem 0.5rem 3rem;
+}
+
+@media (max-width: 767.98px){
+    .navbar .navbar-collapse{
+        padding: 0.5rem 0 1rem;
+    }
+    .navbar .navbar-nav{
+        margin: 0 !important;
+    }
+    .navbar form[role="search"]{
+        width: 100%;
+        gap: 0.5rem;
+        margin: 0.5rem 0;
+    }
+    .navbar .search-input{
+        min-width: 0;
+        padding: 0.5rem 1rem;
+        margin-right: 0 !important;
+    }
+}
+
+/* Reviews */
+.btns{
+    gap: 0.75rem;
+}
+.reviews-section{
+    margin: 1.5rem 0;
+}
+.reviews-section h4{
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+.review-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+}
+.review-card{
+    border: 1px solid #ddd;
+    border-radius: 0.9rem;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+.review-author{
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+.review-stars{
+    display: flex;
+    gap: 0.2rem;
+    color: #ddd;
+    font-size: 0.9rem;
+}
+.review-stars .filled{
+    color: #e4a11b;
+}
+.review-comment{
+    font-size: 0.95rem;
+    margin: 0.75rem 0;
+}
+.review-delete{
+    border: 1px solid #ccc;
+    color: #444;
+}
+.review-delete:hover{
+    background-color: #f3f3f3;
 }

@@ -4,10 +4,10 @@
     const listing = <%- JSON.stringify(listing) %>;
 </script>
 <div class="row mt-3">
-<div class="col-8 offset-3">
+<div class="col-12 col-lg-8 offset-lg-2">
     <h3><b><%= listing.title %></b></h3>
 </div>
-    <div class="card col-6 offset-3 show-card listing-card">
+    <div class="card col-12 col-lg-8 offset-lg-2 show-card listing-card">
         <img src="<%= listing.image.url || 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b' %>"
             class="card-img-top show-img"
             alt="listing_img">
@@ -23,16 +23,16 @@
 
     <!--Edit, Delete buttons for owner of the listing-->
     <% if(currUser && listing.owner && currUser._id.equals(listing.owner._id)){%>
-        <div class="btns mt-2">
-            <a href="/listings/<%=listing._id%>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
+        <div class="btns mt-2 col-12 col-lg-8 offset-lg-2">
+            <a href="/listings/<%=listing._id%>/edit" class="btn btn-dark edit-btn">Edit</a>
             <form method="post" action="/listings/<%=listing._id%>?_method=DELETE">
-                <button class="btn btn-dark offset-5">Delete</button>
+                <button class="btn btn-dark">Delete</button>
             </form>
         </div>
     <% } %>
 
     <!-- Form for submitting review of a specific listing -->
-    <div class="col-8 offset-3">
+    <div class="col-12 col-lg-8 offset-lg-2">
     <% if(currUser){%>
          <hr/>
         <h4>Leave a Review</h4>
@@ -65,24 +65,30 @@
     <% } %>
   
         <% if(listing.reviews.length>0){ %>
-        <div class="row">
-            <p><b>All Reviews</b></p>
-            <%for(let review of listing.reviews){%>
-                <div class="card col-5 ms-3 mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title"><i>@<%=review.author.username%></i></h5>
-                        <p class="starability-result card-text mb-1" data-rating="<%=review.rating%>"></p>
-                        <p class="card-text"><%=review.comment%></p>
-                    </div>
-                    <form class="mb-3" method="post" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
-                        <button class="btn btn-sm btn-dark">Delete</button>
-                    </form>
-                </div>
-            <%}%>
-        </div>
+        <section class="reviews-section">
+            <h4>All Reviews</h4>
+            <div class="review-grid">
+                <% for(let review of listing.reviews){ %>
+                    <article class="review-card">
+                        <h5 class="review-author">@<%= review.author ? review.author.username : "Unknown user" %></h5>
+                        <div class="review-stars" role="img" aria-label="<%= review.rating %> out of 5 stars">
+                            <% for(let star = 1; star <= 5; star++){ %>
+                                <i class="fa-solid fa-star <%= star <= review.rating ? 'filled' : '' %>" aria-hidden="true"></i>
+                            <% } %>
+                        </div>
+                        <p class="review-comment"><%= review.comment %></p>
+                        <% if(currUser && review.author && currUser._id.equals(review.author._id)){ %>
+                            <form method="post" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
+                                <button class="btn btn-sm review-delete">Delete</button>
+                            </form>
+                        <% } %>
+                    </article>
+                <% } %>
+            </div>
+        </section>
         <% } %>
     </div>
-    <div class="col-8 offset-3 mb-3">
+    <div class="col-12 col-lg-8 offset-lg-2 mb-3">
         <h3>Where you'll be</h3>
         <div id="map">
             
